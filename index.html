@@ -1,0 +1,1721 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>The Kashmir Archives</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700;1,9..40,300&display=swap" rel="stylesheet"/>
+<style>
+  /* ─────────────────────────────────────────
+     CSS VARIABLES
+  ───────────────────────────────────────── */
+  :root {
+    --slate:      #3E4D57;
+    --slate-dark: #2A343C;
+    --linen:      #E8E6D9;
+    --linen-dark: #DEDAD0;
+    --white:      #FAFAF8;
+    --ink:        #1A1C1B;
+    --ink-muted:  #5A5C58;
+    --ink-faint:  #9A9C98;
+    --red:        #D93025;
+    --green:      #2D5A3D;
+    --green-l:    #4A7A5A;
+    --border:     #D0CEC4;
+    --sans:       'DM Sans', system-ui, sans-serif;
+  }
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  html { scroll-behavior: smooth; }
+
+  /*
+    ── PARALLAX BACKGROUND SETUP ──────────────────────────────────
+    One fixed background image covers the entire page.
+    Each section sits on top as a semi-transparent layer.
+    This creates a smooth cinematic scroll — no jarring image cuts.
+
+    HOW TO SET YOUR BACKGROUND:
+    Replace 'page-bg.jpg' with your chosen image filename.
+    Save the image in the same folder as this HTML file.
+    ──────────────────────────────────────────────────────────────
+  */
+  body {
+    font-family: var(--sans);
+    color: var(--ink);
+    font-size: 16px;
+    line-height: 1.7;
+    background: var(--linen);
+  }
+
+  /* ─────────────────────────────────────────
+     NAVIGATION
+  ───────────────────────────────────────── */
+  nav {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    z-index: 200;
+    background: transparent;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 40px;
+    height: 64px;
+    border-bottom: none;
+    transition: background 0.35s ease,
+                transform 0.35s ease,
+                box-shadow 0.35s ease;
+  }
+  .nav-scrolled {
+    background: var(--slate-dark) !important;
+    box-shadow: 0 2px 20px rgba(0,0,0,0.3);
+  }
+  .nav-hidden {
+    transform: translateY(-100%);
+  }
+
+  /*
+    ── LOGO SETUP ───────────────────────────────────────────────
+    Currently showing CSS text placeholder.
+    When logo.png is ready:
+    1. Save logo file as logo.png in the same folder as this HTML
+    2. Replace the entire .nav-logo div contents with:
+       <img src="./logo.png" alt="The Kashmir Archives" style="height:38px;">
+    ────────────────────────────────────────────────────────────
+  */
+  .nav-logo {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    text-decoration: none;
+    cursor: pointer;
+  }
+  .logo-mark {
+    display: flex;
+    flex-direction: column;
+    line-height: 1.15;
+    letter-spacing: 0.04em;
+    font-family: var(--sans);
+    font-weight: 700;
+    font-size: 15px;
+    color: rgba(255,255,255,0.9);
+  }
+  .logo-diamond-row {
+    display: flex;
+    align-items: center;
+    gap: 3px;
+  }
+  .logo-diamond {
+    width: 10px;
+    height: 10px;
+    background: var(--red);
+    transform: rotate(45deg);
+    display: inline-block;
+    border-radius: 1px;
+    flex-shrink: 0;
+  }
+
+  /* Nav links — bold, white, no underline */
+  .nav-links {
+    display: flex;
+    gap: 0;
+  }
+  .nav-links a {
+    font-size: 14px;
+    font-weight: 700;
+    letter-spacing: 0.07em;
+    text-transform: uppercase;
+    color: rgba(255,255,255,1);
+    text-decoration: none;
+    padding: 0 14px;
+    height: 64px;
+    display: flex;
+    align-items: center;
+    /* REMOVED: border-bottom active underline per client request */
+    transition: color 0.2s;
+  }
+  .nav-links a:hover { color: rgba(232,230,217,0.75); }
+  .nav-links a.active { color: #fff; }
+
+  .nav-right { display: flex; align-items: center; gap: 14px; }
+
+  /* Donate button — beige background, black text */
+  .nav-donate {
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.09em;
+    text-transform: uppercase;
+    background: rgba(232,230,217,0.9);
+    color: var(--ink);
+    padding: 9px 20px;
+    border-radius: 4px;
+    text-decoration: none;
+    transition: background 0.2s, color 0.2s;
+  }
+  .nav-donate:hover { background: var(--linen-dark); }
+
+  /* ─────────────────────────────────────────
+     PAGE TOGGLE
+  ───────────────────────────────────────── */
+  .page { display: none; }
+  .page.active { display: block; }
+
+  /* ═══════════════════════════════════════════
+     HERO SECTION — SLIDESHOW
+  ═══════════════════════════════════════════ */
+  .hero {
+    /*
+      ── HERO IMAGES ──────────────────────────────────────────────
+      The hero uses its OWN fixed background separate from the page.
+      The 5 slide images are swapped via JavaScript below.
+      Save your 5 hero images as:
+        hero1.jpg, hero2.jpg, hero3.jpg, hero4.jpg, hero5.jpg
+      in the same folder as this HTML file.
+      ──────────────────────────────────────────────────────────────
+    */
+    min-height: 100vh; /* INCREASED: full viewport height */
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    padding: 80px 40px 72px;
+    position: relative;
+    overflow: hidden;
+    background: none;
+    background-color: #1A1C1B;
+    isolation: isolate;
+    margin: 0;
+  }
+
+  /* Two image layers for crossfade — sit behind everything */
+  .hero-img-layer {
+    position: absolute;
+    inset: 0;
+    background-size: cover;
+    background-position: center center;
+    transition: opacity 0.8s ease;
+    z-index: 0;
+  }
+  .hero-img-layer.fade-out { opacity: 0; }
+  .hero-img-layer.fade-in  { opacity: 1; }
+
+  /* Dark gradient overlay — text stays readable on any photo */
+  .hero::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(
+      180deg,
+      rgba(20, 16, 14, 0.15)  0%,
+      rgba(20, 16, 14, 0.50) 50%,
+      rgba(20, 16, 14, 0.85) 85%,
+      rgba(15, 18, 16, 0.55) 100%
+    );
+    pointer-events: none;
+    z-index: 2;
+  }
+
+  .hero-inner {
+    position: relative;
+    z-index: 3;
+    max-width: 700px;
+  }
+
+  /* Hero headline — bold, large */
+  .hero-title {
+    font-family: var(--sans);
+    font-size: clamp(40px, 5.5vw, 72px);
+    font-weight: 700;
+    color: #F0EDE4;
+    line-height: 1.08;
+    margin-bottom: 18px;
+    letter-spacing: -0.01em;
+  }
+
+  /* Hero tagline */
+  .hero-subtitle {
+    font-size: 17px;
+    font-weight: 300;
+    color: rgba(240,237,228,0.7);
+    max-width: 520px;
+    line-height: 1.75;
+    margin-bottom: 48px;
+  }
+
+  /* ── HERO SLIDESHOW DOTS + ARROWS ────────────────────────── */
+  .hero-controls {
+    display: flex;
+    align-items: center;
+    gap: 20px;
+  }
+
+  .hero-dots {
+    display: flex;
+    gap: 10px;
+    align-items: center;
+  }
+  .hero-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: rgba(255,255,255,0.35);
+    cursor: pointer;
+    transition: background 0.2s, transform 0.2s;
+  }
+  .hero-dot.active {
+    background: #fff;
+    transform: scale(1.25);
+  }
+
+  /* Slide number indicator top-right */
+  .hero-counter {
+    position: absolute;
+    top: 32px;
+    right: 40px;
+    z-index: 3;
+    font-size: 12px;
+    font-weight: 500;
+    letter-spacing: 0.15em;
+    color: rgba(255,255,255,0.45);
+  }
+
+  /* ═══════════════════════════════════════════
+     BOOKS SECTION
+  ═══════════════════════════════════════════ */
+  .home-section {
+    padding: 72px 40px;
+    background: var(--linen); /* solid — opaque layer over parallax */
+  }
+  .home-section + .home-section { border-top: 1px solid var(--border); }
+
+  .section-eyebrow {
+    font-size: 10.5px;
+    font-weight: 600;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--green);
+    margin-bottom: 10px;
+  }
+
+  /* Section heading — centred, larger */
+  .section-heading {
+    font-family: var(--sans);
+    font-size: 34px;
+    font-weight: 700;
+    color: var(--ink);
+    margin-bottom: 6px;
+    letter-spacing: -0.01em;
+    text-align: center;
+  }
+
+  .section-subhead {
+    font-size: 14px;
+    color: var(--ink-muted);
+    margin-bottom: 36px;
+    max-width: 520px;
+    text-align: center;
+    margin-left: auto;
+    margin-right: auto;
+  }
+
+  /* ── BOOK SLIDER ──────────────────────────────────────────── */
+  /*
+    ── BOOKS BACKGROUND IMAGE ───────────────────────────────────
+    Client requested a background image for the books section.
+    Save your image as books-bg.jpg in the same folder.
+    Then uncomment the background lines in .books-section below.
+    Colors of text/buttons may need adjusting to contrast with image.
+    ──────────────────────────────────────────────────────────────
+  */
+  .hero-to-books-fade {
+    height: 100px;
+    background: linear-gradient(
+      to bottom,
+      rgba(20, 16, 14, 0.85) 0%,
+      var(--linen) 100%
+    );
+    margin: 0;
+    padding: 0;
+  }
+
+  .books-section {
+    padding: 72px 40px;
+    background: var(--linen);
+  }
+  /* Books section text — dark on linen */
+  .books-section .section-eyebrow { color: var(--green); }
+  .books-section .section-heading { color: var(--ink); }
+  .books-section .view-all-box { color: var(--ink); border-color: var(--ink); }
+  .books-section .view-all-box:hover { background: var(--ink); color: var(--linen); }
+  .books-section .slider-btn { background: var(--ink); color: #fff; border: none; }
+  .books-section .slider-btn:hover { background: var(--green); }
+  .books-section .dot { background: var(--border); }
+  .books-section .dot.active { background: var(--green); }
+
+  .slider-wrapper { position: relative; }
+  .slider-track-outer { overflow: hidden; }
+  .slider-track {
+    display: flex;
+    gap: 20px;
+    transition: transform 0.45s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+  }
+
+  .book-card-slide {
+    flex: 0 0 calc(25% - 15px);
+    min-width: 0;
+    background: var(--white);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    overflow: hidden;
+    cursor: pointer;
+    transform: translateY(0) scale(1);
+    will-change: transform;
+    transition: transform 0.3s ease, box-shadow 0.3s ease, border-color 0.3s ease;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .book-card-slide:hover {
+    border-color: var(--green);
+    transform: translateY(-8px) scale(1.01);
+    box-shadow: 0 20px 48px rgba(45,90,61,0.22), 0 4px 12px rgba(45,90,61,0.10);
+  }
+
+  .book-cover {
+    width: 100%;
+    aspect-ratio: 3/4;
+    overflow: hidden;
+    background: var(--linen-dark);
+    flex-shrink: 0;
+    border-radius: 8px 8px 0 0;
+  }
+  .book-cover img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: center top;
+    display: block;
+    transition: transform 0.45s ease;
+  }
+  .book-card-slide:hover .book-cover img { transform: scale(1.06); }
+
+  .cover-placeholder {
+    width: 100%;
+    height: 100%;
+    background: var(--slate);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    text-align: center;
+    transition: background 0.25s;
+  }
+  .book-card-slide:hover .cover-placeholder { background: var(--green); }
+  .cover-placeholder span {
+    font-size: 11px;
+    font-weight: 500;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: rgba(232,230,217,0.8);
+    line-height: 1.5;
+  }
+
+  .book-card-body {
+    padding: 14px 16px 18px;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    flex: 1;
+    min-height: 80px;
+  }
+  .book-card-title {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--ink);
+    line-height: 1.4;
+    display: -webkit-box;
+    -webkit-line-clamp: 3;
+    -webkit-box-orient: vertical;
+    line-clamp: 3;
+    overflow: hidden;
+  }
+  .book-card-author {
+    font-size: 12px;
+    color: var(--ink-muted);
+    margin-top: auto;
+  }
+
+  /* SLIDER ARROWS — redesigned per client */
+  .slider-btn {
+    position: absolute;
+    top: 50%;
+    transform: translateY(-50%);
+    z-index: 10;
+    width: 46px;
+    height: 46px;
+    background: var(--ink);
+    border: none;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #fff;
+    transition: background 0.2s;
+    border-radius: 50%; /* CIRCULAR arrows per client change */
+  }
+  .slider-btn:hover { background: var(--green); }
+  .slider-btn svg { width: 18px; height: 18px; }
+  .slider-btn.prev { left: -23px; }
+  .slider-btn.next { right: -23px; }
+
+  .slider-dots { display: flex; gap: 8px; justify-content: center; margin-top: 24px; }
+  .dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: var(--border);
+    cursor: pointer;
+    transition: background 0.2s;
+  }
+  .dot.active { background: var(--green); }
+
+  .view-all-box {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 11.5px;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    background: transparent;
+    color: var(--ink);
+    border: 2px solid var(--ink);
+    padding: 13px 32px;
+    border-radius: 4px;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    margin-top: 28px;
+    text-decoration: none;
+  }
+  .view-all-box:hover { background: var(--ink); color: var(--linen); }
+  .centered-action { display: flex; justify-content: center; }
+
+  /* ═══════════════════════════════════════════
+     VIDEO SECTION
+  ═══════════════════════════════════════════ */
+  .video-section {
+    padding: 72px 40px;
+    background: var(--slate-dark);
+  }
+
+  /* "Videos" heading — centred, larger */
+  .video-section-heading {
+    font-family: var(--sans);
+    font-size: 34px;
+    font-weight: 700;
+    color: #F0EDE4;
+    text-align: center;
+    margin-bottom: 40px;
+    letter-spacing: -0.01em;
+  }
+
+  .video-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 20px;
+    margin-bottom: 36px;
+  }
+
+  .video-card {
+    background: var(--white);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    overflow: hidden;
+    cursor: pointer;
+    transform: translateY(0) scale(1);
+    will-change: transform;
+    transition: transform 0.3s ease, box-shadow 0.3s ease, border-color 0.3s ease;
+  }
+
+  .video-card:hover {
+    border-color: var(--slate);
+    transform: translateY(-8px) scale(1.01);
+    box-shadow: 0 20px 48px rgba(42,52,60,0.28), 0 4px 12px rgba(42,52,60,0.14);
+  }
+
+  .video-thumb {
+    width: 100%;
+    aspect-ratio: 16/9;
+    background: var(--slate-dark);
+    border-radius: 8px 8px 0 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+    overflow: hidden;
+  }
+
+  /* Dark overlay appears on hover */
+  .video-thumb::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: rgba(42,52,60,0);
+    transition: background 0.25s;
+  }
+  .video-card:hover .video-thumb::after { background: rgba(42,52,60,0.3); }
+
+  .play-icon {
+    width: 48px;
+    height: 48px;
+    border-radius: 50%;
+    background: rgba(255,255,255,0.18);
+    border: 1.5px solid rgba(255,255,255,0.4);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+    z-index: 1;
+    transition: background 0.25s, transform 0.25s;
+  }
+  .video-card:hover .play-icon { background: rgba(255,255,255,0.3); transform: scale(1.08); }
+  .play-icon::after {
+    content: '';
+    border-left: 15px solid rgba(255,255,255,0.9);
+    border-top: 9px solid transparent;
+    border-bottom: 9px solid transparent;
+    margin-left: 4px;
+  }
+
+  .video-source {
+    position: absolute;
+    top: 10px;
+    left: 10px;
+    font-size: 9px;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    background: rgba(0,0,0,0.6);
+    color: rgba(255,255,255,0.9);
+    padding: 4px 9px;
+  }
+
+  .video-body { padding: 16px 18px 18px; }
+  .video-title {
+    font-size: 14px;
+    font-weight: 600;
+    color: #000;
+    line-height: 1.45;
+    margin-bottom: 6px;
+  }
+
+  .video-meta {
+    font-size: 12px;
+    color: #000;
+    font-weight: 500;
+  }
+
+  /* Explore all videos button */
+  .video-cta { display: flex; justify-content: center; }
+  .btn-explore-videos {
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--ink);
+    background: var(--linen);
+    border: 2px solid var(--linen);
+    padding: 13px 28px;
+    border-radius: 4px;
+    cursor: pointer;
+    transition: all 0.2s;
+    text-decoration: none;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .btn-explore-videos:hover { background: transparent; color: var(--linen); border-color: var(--linen); }
+
+  /* ═══════════════════════════════════════════
+     MISSION SECTION
+  ═══════════════════════════════════════════ */
+  .mission-band {
+    background: var(--linen);
+    padding: 72px 40px;
+    display: grid;
+    grid-template-columns: 1fr 1.5fr;
+    gap: 80px;
+    align-items: start;
+  }
+
+  .mission-tag {
+    font-size: 32px;
+    font-weight: 700;
+    color: #000;
+    text-align: center;
+    display: block;
+    margin-bottom: 24px;
+    letter-spacing: -0.01em;
+    text-transform: uppercase;
+  }
+
+  .mission-left h2 {
+    font-size: 22px;
+    font-weight: 400;
+    color: #000;
+    line-height: 1.4;
+    font-style: italic;
+  }
+  .mission-body {
+    font-size: 14px;
+    font-weight: 300;
+    color: #000;
+    line-height: 1.85;
+  }
+  .mission-body p + p { margin-top: 16px; }
+
+  /* ═══════════════════════════════════════════
+     ABOUT SECTION
+  ═══════════════════════════════════════════ */
+  .about-section {
+    background: rgba(45, 90, 61, 0.97);
+    padding: 56px 40px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 40px;
+    flex-wrap: wrap;
+  }
+
+  /* "ABOUT US" — larger per client */
+  .about-section h2 {
+    font-size: 28px;
+    font-weight: 700;
+    color: #fff;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    flex-shrink: 0;
+  }
+  .about-section p {
+    font-size: 14px;
+    font-weight: 300;
+    color: #fff;
+    max-width: 560px;
+    line-height: 1.75;
+  }
+
+  /* ═══════════════════════════════════════════
+     DISCLAIMER — shared, used in multiple places
+  ═══════════════════════════════════════════ */
+  .disclaimer {
+    background: rgba(26, 28, 27, 0.99);
+    padding: 20px 40px;
+    display: flex;
+    align-items: flex-start;
+    gap: 14px;
+  }
+  .disclaimer-label {
+    font-size: 9.5px;
+    font-weight: 700;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: #fff;
+    white-space: nowrap;
+    padding-top: 3px;
+  }
+  .disclaimer p {
+    font-size: 12px;
+    color: #fff;
+    line-height: 1.65;
+  }
+
+  /* ═══════════════════════════════════════════
+     FOOTER
+  ═══════════════════════════════════════════ */
+  footer {
+    background: rgba(42, 52, 60, 0.99);
+    padding: 56px 40px 32px;
+  }
+
+  /*
+    ── FOOTER LAYOUT ─────────────────────────────────────────────
+    "About Us" column removed per client request.
+    Now 3 columns: Archive links | Information | Donate
+    ──────────────────────────────────────────────────────────────
+  */
+  .footer-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1.4fr;
+    gap: 40px;
+    margin-bottom: 48px;
+  }
+
+  .footer-col h4 {
+    font-size: 10.5px;
+    font-weight: 700;
+    color: #fff;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: #fff;
+    margin-bottom: 18px;
+  }
+  .footer-col a, .footer-col p {
+    font-size: 12.5px;
+    font-weight: 300;
+    color: #fff;
+    text-decoration: none;
+    display: block;
+    width: fit-content;
+    margin-bottom: 9px;
+    line-height: 1.6;
+    transition: opacity 0.2s;
+  }
+  .footer-col a:hover { opacity: 0.7; }
+
+  .donate-methods { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 8px; }
+  .donate-pill {
+    font-size: 10px;
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    padding: 5px 13px;
+    border: 1px solid rgba(232,230,217,0.2);
+    border-radius: 4px;
+    color: rgba(232,230,217,0.55);
+    transition: all 0.2s;
+    cursor: pointer;
+    background: none;
+  }
+  .donate-pill:hover { border-color: rgba(232,230,217,0.55); color: rgba(232,230,217,0.9); }
+
+  .social-links { display: flex; flex-direction: column; gap: 0; }
+  .social-btn {
+    font-size: 12.5px;
+    font-weight: 300;
+    color: #fff;
+    text-decoration: none;
+    display: block;
+    width: fit-content;
+    margin-bottom: 9px;
+    line-height: 1.6;
+    transition: opacity 0.2s;
+  }
+  .social-btn:hover { opacity: 0.7; }
+
+  /* ─────────────────────────────────────────
+     BOOKS PAGE (inner page)
+  ───────────────────────────────────────── */
+  .page-header {
+    background: var(--slate-dark);
+    padding: 56px 40px 44px;
+    border-bottom: 2px solid var(--red);
+  }
+  .page-header-eyebrow {
+    font-size: 10.5px;
+    font-weight: 600;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: rgba(232,230,217,0.45);
+    margin-bottom: 10px;
+  }
+  .page-header h1 {
+    font-family: var(--sans);
+    font-size: 48px;
+    font-weight: 700;
+    color: #F0EDE4;
+    line-height: 1.05;
+    margin-bottom: 10px;
+  }
+  .page-header p { font-size: 14px; font-weight: 300; color: rgba(240,237,228,0.5); }
+
+  .toolbar {
+    background: var(--white);
+    border-bottom: 1px solid var(--border);
+    padding: 14px 40px;
+    display: flex;
+    gap: 12px;
+    align-items: center;
+    flex-wrap: wrap;
+    position: sticky;
+    top: 64px;
+    z-index: 90;
+  }
+  .search-box { flex: 1; min-width: 200px; position: relative; }
+  .search-box input {
+    width: 100%;
+    padding: 10px 16px 10px 40px;
+    font-size: 13px;
+    font-family: var(--sans);
+    border: 1px solid var(--border);
+    background: var(--linen);
+    color: var(--ink);
+    outline: none;
+    transition: border-color 0.2s;
+  }
+  .search-box input:focus { border-color: var(--slate); }
+  .search-box input::placeholder { color: var(--ink-faint); }
+  .search-icon {
+    position: absolute;
+    left: 12px;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 16px;
+    height: 16px;
+    opacity: 0.35;
+    pointer-events: none;
+  }
+  .filter-select {
+    padding: 10px 14px;
+    font-size: 12px;
+    font-family: var(--sans);
+    font-weight: 500;
+    border: 1px solid var(--border);
+    background: var(--linen);
+    color: var(--ink-muted);
+    cursor: pointer;
+    outline: none;
+  }
+  .count-strip {
+    background: var(--linen-dark);
+    border-bottom: 1px solid var(--border);
+    padding: 9px 40px;
+    font-size: 11.5px;
+    color: var(--ink-muted);
+  }
+  .count-strip b { color: var(--ink); }
+
+  .books-page-content { padding: 32px 40px 72px; background: var(--linen); }
+  .books-list { display: flex; flex-direction: column; }
+  .book-list-row {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    padding: 14px 0;
+    border-bottom: 1px solid var(--border);
+    transition: background 0.15s;
+  }
+  .book-list-row:hover {
+    background: var(--linen-dark);
+    margin: 0 -40px;
+    padding-left: 40px;
+    padding-right: 40px;
+  }
+  .bl-num {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--ink-faint);
+    min-width: 38px;
+    font-variant-numeric: tabular-nums;
+  }
+  .bl-info { flex: 1; min-width: 0; }
+  .bl-title { font-size: 14px; font-weight: 500; color: var(--ink); margin-bottom: 2px; }
+  .bl-author { font-size: 12px; color: var(--ink-muted); }
+  .bl-tag {
+    font-size: 9.5px;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    padding: 3px 9px;
+    white-space: nowrap;
+  }
+  .bl-year { font-size: 12px; color: var(--ink-faint); min-width: 36px; text-align: right; }
+  .bl-lang { font-size: 11px; color: var(--ink-faint); min-width: 56px; text-align: right; }
+  .read-btn {
+    font-size: 10px;
+    font-weight: 600;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    padding: 7px 16px;
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    color: var(--ink-muted);
+    background: transparent;
+    cursor: pointer;
+    transition: all 0.18s;
+    white-space: nowrap;
+  }
+  .read-btn:hover { background: var(--slate-dark); border-color: var(--slate-dark); color: #fff; }
+
+  .tag-history { background: #E8F0EB; color: #2D5A3D; }
+  .tag-politics { background: #EEF0F8; color: #3B4A8C; }
+  .tag-rights   { background: #FFF0E8; color: #8B4A14; }
+  .tag-culture  { background: #F5EDD8; color: #8B6914; }
+  .tag-memoir   { background: #F5EEF8; color: #6B3A8C; }
+
+  .pagination {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    margin-top: 40px;
+  }
+  .pg {
+    min-width: 36px;
+    height: 36px;
+    padding: 0 8px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 12px;
+    font-weight: 500;
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    color: var(--ink-muted);
+    cursor: pointer;
+    background: var(--white);
+    transition: all 0.15s;
+  }
+  .pg:hover { border-color: var(--slate); color: var(--slate); }
+  .pg.active { background: var(--slate-dark); border-color: var(--slate-dark); color: #fff; }
+
+  /* ─────────────────────────────────────────
+     RESPONSIVE
+  ───────────────────────────────────────── */
+  @media (max-width: 900px) {
+    nav { padding: 0 20px; }
+    .nav-links a { padding: 0 9px; font-size: 11px; }
+    .hero, .books-section, .video-section, .mission-band, .about-section { padding-left: 20px; padding-right: 20px; }
+    .mission-band { grid-template-columns: 1fr; gap: 32px; }
+    .video-grid { grid-template-columns: 1fr 1fr; }
+    .book-card-slide { flex: 0 0 calc(50% - 10px); }
+    .footer-grid { grid-template-columns: 1fr 1fr; }
+    .books-page-content { padding-left: 20px; padding-right: 20px; }
+    .toolbar { padding: 12px 20px; }
+  }
+  /* ── UPDATED FOOTER STYLES ── */
+.footer-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr 1fr 1fr;
+  gap: 40px;
+  margin-bottom: 48px;
+  padding-bottom: 40px;
+  border-bottom: 1px solid rgba(255,255,255,0.08);
+  align-items: start;
+}
+
+/* "Visit" heading bold and slightly larger */
+.footer-col-bold {
+  font-size: 13px !important;
+  font-weight: 700 !important;
+  color: #fff !important;
+  letter-spacing: 0.08em !important;
+  text-transform: uppercase;
+  margin-bottom: 18px;
+}
+
+/* Newsletter + logo row */
+.footer-newsletter-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 40px;
+  padding-bottom: 36px;
+  border-bottom: 1px solid rgba(255,255,255,0.07);
+  flex-wrap: wrap;
+}
+
+.footer-newsletter {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.newsletter-label {
+  font-size: 13px;
+  font-weight: 500;
+  color: #fff;
+  letter-spacing: 0.04em;
+}
+
+.newsletter-form {
+  display: flex;
+  gap: 0;
+}
+
+.newsletter-form input {
+  padding: 10px 16px;
+  font-size: 13px;
+  font-family: var(--sans);
+  background: rgba(255,255,255,0.06);
+  border: 1px solid rgba(255,255,255,0.15);
+  border-right: none;
+  color: #fff;
+  width: 280px;
+  outline: none;
+  transition: border-color 0.2s;
+}
+.newsletter-form input::placeholder { color: rgba(255,255,255,0.3); }
+.newsletter-form input:focus { border-color: rgba(255,255,255,0.35); }
+
+.newsletter-form button {
+  padding: 10px 20px;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  background: var(--linen);
+  color: var(--ink);
+  border: none;
+  border-radius: 4px;
+  cursor: pointer;
+  transition: background 0.2s;
+}
+.newsletter-form button:hover { background: #fff; }
+
+/* Logo + site name block bottom right */
+.footer-logo-block {
+  display: flex;
+  align-items: center;
+  gap: 1px;
+  flex-shrink: 0;
+}
+
+</style>
+</head>
+<body>
+
+<!-- ══════════════════════════════════
+     NAVIGATION
+══════════════════════════════════ -->
+<nav>
+  <div class="nav-logo" onclick="showPage('home')">
+    <!--
+      ══ LOGO IMAGE ════════════════════════════════════════════
+      When logo.png is ready, replace the .logo-mark div with:
+      <img src="./logo.png" alt="The Kashmir Archives" style="height:38px;">
+      ═══════════════════════════════════════════════════════ -->
+    <img src="./logo.png" alt="The Kashmir Archives" style="height:66px; max-height:84%;">
+  </div>
+
+  <div class="nav-links">
+    <a href="#" onclick="showPage('home')"       id="nav-home"       class="active">Home</a>
+    <a href="#" onclick="showPage('books')"      id="nav-books"      >Books</a>
+    <a href="#" onclick="showPage('books')"      id="nav-academia"   >Academia</a>
+    <a href="#" onclick="showPage('books')"      id="nav-magazines"  >Magazines</a>
+    <a href="#" onclick="showPage('books')"      id="nav-newspapers" >Newspapers</a>
+    <a href="#" onclick="showPage('books')"      id="nav-culture"    >Culture &amp; Arts</a>
+    <a href="#" onclick="showPage('books')"      id="nav-videos"     >Videos</a>
+    <a href="#" onclick="showPage('home')"       id="nav-about"      >About Us</a>
+  </div>
+
+  <div class="nav-right">
+    <a class="nav-donate" href="#">Donate</a>
+  </div>
+</nav>
+
+
+<!-- ══════════════════════════════════
+     HOME PAGE
+══════════════════════════════════ -->
+<div class="page active" id="page-home">
+
+  <!-- ── HERO SLIDESHOW ───────────────────── -->
+  <section class="hero" id="heroSection">
+
+    <!-- Crossfade image layers — swapped by JS to prevent body-bg bleed -->
+    <div class="hero-img-layer fade-in"  id="heroLayer1"></div>
+    <div class="hero-img-layer fade-out" id="heroLayer2"></div>
+
+    <div class="hero-counter" id="heroCounter">1 / 5</div>
+
+    <div class="hero-inner">
+      <h1 class="hero-title" id="heroTitle">
+        Preserving the<br>documented history<br>of Kashmir
+      </h1>
+      <p class="hero-subtitle" id="heroSubtitle">
+        A permanent digital archive of books, newspapers, academic papers, magazines, and cultural records — freely accessible to all.
+      </p>
+
+      <!-- Slideshow dot navigation -->
+      <div class="hero-controls">
+        <div class="hero-dots" id="heroDots"></div>
+      </div>
+    </div>
+    <div style="position:absolute; bottom:0; left:0; right:0; height:120px; background: linear-gradient(to bottom, transparent, rgba(15,18,16,0.75)); pointer-events:none; z-index:2;"></div>
+  </section>
+  <div class="hero-to-books-fade"></div>
+
+  <!-- ── BOOKS SECTION ─────────────────────── -->
+  <!--
+    ── BOOKS BACKGROUND IMAGE ───────────────────────────────────
+    Save your image as books-bg.jpg in the same folder.
+    Then add to .books-section in CSS:
+      background-image: url('./books-bg.jpg');
+      background-size: cover;
+    Once added, review button/text colors for contrast.
+    ──────────────────────────────────────────────────────────────
+  -->
+  <section class="books-section">
+    <h2 class="section-heading">BOOKS ON KASHMIR</h2>
+
+    <div class="slider-wrapper" style="padding: 0 28px; margin-top: 32px;">
+
+      <!-- Redesigned circular arrow buttons -->
+      <button class="slider-btn prev" id="slidePrev" onclick="slide(-1)" aria-label="Previous">
+        <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+          <path d="M13 16L7 10L13 4"/>
+        </svg>
+      </button>
+
+      <div class="slider-track-outer">
+        <div class="slider-track" id="sliderTrack">
+
+          <!--
+            ══ BOOK COVER IMAGES ═════════════════════════════════
+            Save each cover image in the same folder as this file.
+            Filenames: book1.jpg through book8.jpg
+            If a file is missing, a styled placeholder shows instead.
+            Clicking a book card should link to its PDF — replace
+            the onclick on each card with: window.open('./pdfs/book1.pdf')
+            ═════════════════════════════════════════════════════
+          -->
+
+          <div class="book-card-slide" onclick="window.open('./pdfs/book1.pdf')">
+            <div class="book-cover">
+              <img src="./book1.jpg" alt="Shah Alam" onerror="this.parentNode.innerHTML='<div class=\'cover-placeholder\'><span>Architect of Kashmir in the Aftermath of Partition</span></div>'">
+            </div>
+            <div class="book-card-body">
+              <div class="book-card-title">Architect of Kashmir in the Aftermath of Partition</div>
+              <div class="book-card-author">Shah Alam</div>
+            </div>
+          </div>
+
+          <div class="book-card-slide" onclick="window.open('./pdfs/book2.pdf')">
+            <div class="book-cover">
+              <img src="./book2.jpg" alt="Kashmiri Conflict" onerror="this.parentNode.innerHTML='<div class=\'cover-placeholder\'><span>Kashmiri Conflict: India, Pakistan &amp; the Unending War</span></div>'">
+            </div>
+            <div class="book-card-body">
+              <div class="book-card-title">Kashmiri Conflict: India, Pakistan and the Unending War</div>
+              <div class="book-card-author">Victoria Schofield</div>
+            </div>
+          </div>
+
+          <div class="book-card-slide" onclick="window.open('./pdfs/book3.pdf')">
+            <div class="book-cover">
+              <img src="./book3.jpg" alt="The Untrodden History" onerror="this.parentNode.innerHTML='<div class=\'cover-placeholder\'><span>Kashmir: The Untrodden History</span></div>'">
+            </div>
+            <div class="book-card-body">
+              <div class="book-card-title">Kashmir: The Untrodden History</div>
+              <div class="book-card-author">Christopher Snedden</div>
+            </div>
+          </div>
+
+          <div class="book-card-slide" onclick="window.open('./pdfs/book4.pdf')">
+            <div class="book-cover">
+              <img src="./book4.jpg" alt="Resist the Disappeared" onerror="this.parentNode.innerHTML='<div class=\'cover-placeholder\'><span>Resist the Disappeared: Military Occupation in J&amp;K</span></div>'">
+            </div>
+            <div class="book-card-body">
+              <div class="book-card-title">Resist the Disappeared: Military Occupation in Jammu &amp; Kashmir</div>
+              <div class="book-card-author">Activism and Discontent</div>
+            </div>
+          </div>
+
+          <div class="book-card-slide" onclick="window.open('./pdfs/book5.pdf')">
+            <div class="book-cover">
+              <img src="./book5.jpg" alt="Poor Growth" onerror="this.parentNode.innerHTML='<div class=\'cover-placeholder\'><span>Poor Growth: A Book of Critical Studies</span></div>'">
+            </div>
+            <div class="book-card-body">
+              <div class="book-card-title">Poor Growth: A Book of Critical Studies</div>
+              <div class="book-card-author">Ed. Various</div>
+            </div>
+          </div>
+
+          <div class="book-card-slide" onclick="window.open('./pdfs/book6.pdf')">
+            <div class="book-cover">
+              <img src="./book6.jpg" alt="Colonizing Kashmir" onerror="this.parentNode.innerHTML='<div class=\'cover-placeholder\'><span>Colonizing Kashmir: Street Building and Indian Occupation</span></div>'">
+            </div>
+            <div class="book-card-body">
+              <div class="book-card-title">Colonizing Kashmir: Street Building and Indian Occupation</div>
+              <div class="book-card-author">Khadra</div>
+            </div>
+          </div>
+
+          <div class="book-card-slide" onclick="window.open('./pdfs/book7.pdf')">
+            <div class="book-cover">
+              <img src="./book7.jpg" alt="Belgrave Handbook" onerror="this.parentNode.innerHTML='<div class=\'cover-placeholder\'><span>Belgrave Handbook: New Directions in International Studies</span></div>'">
+            </div>
+            <div class="book-card-body">
+              <div class="book-card-title">Belgrave Handbook of New Directions in International Studies</div>
+              <div class="book-card-author">Ed. Haley et al.</div>
+            </div>
+          </div>
+
+          <div class="book-card-slide" onclick="window.open('./pdfs/book8.pdf')">
+            <div class="book-cover">
+              <img src="./book8.jpg" alt="Exposing the Myth" onerror="this.parentNode.innerHTML='<div class=\'cover-placeholder\'><span>Kashmir: Exposing the Myth Behind the Narrative</span></div>'">
+            </div>
+            <div class="book-card-body">
+              <div class="book-card-title">Kashmir: Exposing the Myth Behind the Narrative</div>
+              <div class="book-card-author">Khalif Ishe</div>
+            </div>
+          </div>
+
+        </div>
+      </div>
+
+      <button class="slider-btn next" id="slideNext" onclick="slide(1)" aria-label="Next">
+        <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+          <path d="M7 4L13 10L7 16"/>
+        </svg>
+      </button>
+    </div>
+
+    <div class="slider-dots" id="sliderDots"></div>
+
+    <div class="centered-action" style="margin-top:32px;">
+      <button class="view-all-box" onclick="showPage('books')">View All Books &rarr;</button>
+    </div>
+  </section>
+
+  <!-- ── VIDEO SECTION ─────────────────────── -->
+  <section class="video-section">
+    <!-- "Documentaries & Reports" eyebrow REMOVED -->
+    <!-- "Videos" heading — centred, larger -->
+    <h2 class="video-section-heading">VIDEOS</h2>
+
+    <div class="video-grid">
+
+      <!--
+        ══ VIDEO CARDS ═══════════════════════════════════════════
+        onclick opens the video in a new tab per client request.
+        Replace the # in onclick with the actual YouTube/Al Jazeera URL.
+        ═════════════════════════════════════════════════════════
+      -->
+      <div class="video-card" onclick="window.open('https://www.youtube.com/watch?v=REPLACE_WITH_REAL_URL', '_blank')">
+        <div class="video-thumb">
+          <div class="play-icon"></div>
+          <div class="video-source">Al Jazeera · 48 min</div>
+        </div>
+        <div class="video-body">
+          <div class="video-title">Kashmir: The Forgotten Conflict</div>
+          <div class="video-meta">Al Jazeera English · 2023</div>
+        </div>
+      </div>
+
+      <div class="video-card" onclick="window.open('https://www.youtube.com/watch?v=REPLACE_WITH_REAL_URL', '_blank')">
+        <div class="video-thumb">
+          <div class="play-icon"></div>
+          <div class="video-source">BBC News · 22 min</div>
+        </div>
+        <div class="video-body">
+          <div class="video-title">Life Under Article 370</div>
+          <div class="video-meta">BBC News · 2019</div>
+        </div>
+      </div>
+
+      <div class="video-card" onclick="window.open('https://www.youtube.com/watch?v=REPLACE_WITH_REAL_URL', '_blank')">
+        <div class="video-thumb">
+          <div class="play-icon"></div>
+          <div class="video-source">DW Documentary · 35 min</div>
+        </div>
+        <div class="video-body">
+          <div class="video-title">Missing Persons of Kashmir</div>
+          <div class="video-meta">DW Documentary · 2021</div>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- Explore all videos button — centred below cards -->
+    <div class="video-cta">
+      <a class="btn-explore-videos" href="#" onclick="showPage('books')">Explore all videos &rarr;</a>
+    </div>
+  </section>
+
+  <!-- ── MISSION BAND ──────────────────────── -->
+  <div class="mission-band" id="mission">
+    <div class="mission-left">
+      <!-- "Our Mission" — large, centred treatment -->
+      <span class="mission-tag">Our Mission</span>
+      <h2>A repository for those who seek the truth about Kashmir.</h2>
+    </div>
+    <div class="mission-body">
+      <p>The Kashmir Archives is a digital repository dedicated to the documentation and preservation of historical, cultural, and political materials related to Kashmir. The archive brings together primary and secondary sources — texts, images, books, documentaries, films, academic papers, and records — to support research, critical inquiry, and informed public engagement.</p>
+      <p>Guided by principles of accuracy, context, and accessibility, The Kashmir Archives aims to provide a long-term resource for scholars, students, journalists, and others seeking to understand Kashmir's complex histories and lived realities.</p>
+    </div>
+  </div>
+
+  <!-- ── ABOUT SECTION ─────────────────────── -->
+  <div class="about-section">
+    <div>
+      <!-- "ABOUT US" — larger per client -->
+      <h2>ABOUT US</h2>
+    </div>
+    <p>The Kashmir Archives was established by a journalist and researcher committed to ensuring that Kashmir's documented history remains freely accessible — beyond the reach of censorship, political pressure, or institutional erasure. All content is preserved for educational and historical purposes.</p>
+  </div>
+
+  <!-- ── FOOTER ────────────────────────────── -->
+  <!-- ── FOOTER — updated per client reference ── -->
+<footer>
+  <div class="footer-grid">
+
+    <div class="footer-col">
+      <h4 class="footer-col-bold">Visit</h4>
+      <a href="#">Search the archives</a>
+      <a href="#">Newspapers</a>
+      <a href="#">Magazines</a>
+      <a href="#">Papers</a>
+      <a href="#">Posters</a>
+      <a href="#">Photographs</a>
+    </div>
+
+    <div class="footer-col" style="display:flex; flex-direction:column; gap:32px;">
+      <div>
+        <h4>Submit your Archive</h4>
+        <a href="#">FAQ</a>
+      </div>
+      <div>
+        <h4>Contact Us</h4>
+        <a href="#">Address</a>
+        <a href="#">Email</a>
+      </div>
+    </div>
+
+    <div class="footer-col">
+      <h4>About</h4>
+      <a href="#">Kashmir Archives</a>
+      <a href="#">Press &amp; Media</a>
+      <a href="#">Opportunities</a>
+      <a href="#">Open Calls</a>
+    </div>
+
+    <div class="footer-col">
+      <h4>Social</h4>
+      <div class="social-links">
+        <a class="social-btn" href="#">X / Twitter</a>
+        <a class="social-btn" href="#">Facebook</a>
+        <a class="social-btn" href="#">Instagram</a>
+        <a class="social-btn" href="#">YouTube</a>
+        <a class="social-btn" href="#">Telegram</a>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- Newsletter + Logo row -->
+  <div class="footer-newsletter-row">
+    <div class="footer-newsletter">
+      <span class="newsletter-label">Join our newsletter</span>
+      <div class="newsletter-form">
+        <input type="email" placeholder="Your email address"/>
+        <button>Subscribe</button>
+      </div>
+    </div>
+    <div class="footer-logo-block">
+      <img src="./logo.png" alt="The Kashmir Archives" style="height:66px;"/>
+    </div>
+  </div>
+</footer>
+
+</div><!-- /page-home -->
+
+
+<!-- ══════════════════════════════════
+     BOOKS PAGE (inner page)
+══════════════════════════════════ -->
+<div class="page" id="page-books">
+
+  <div class="page-header">
+    <div class="page-header-eyebrow">The Kashmir Archives</div>
+    <h1>Books</h1>
+    <p>967 digitised books — history, politics, human rights, culture and memoir</p>
+  </div>
+
+  <div class="toolbar">
+    <div class="search-box">
+      <svg class="search-icon" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8">
+        <circle cx="8.5" cy="8.5" r="5.5"/><path d="M13.5 13.5L18 18"/>
+      </svg>
+      <input type="text" id="bookSearch" placeholder="Search by title or author…" oninput="filterBooks()"/>
+    </div>
+    <select class="filter-select" id="catFilter" onchange="filterBooks()">
+      <option value="">All categories</option>
+      <option>History</option><option>Politics</option>
+      <option>Human Rights</option><option>Culture</option><option>Memoir</option>
+    </select>
+    <select class="filter-select" id="langFilter" onchange="filterBooks()">
+      <option value="">All languages</option>
+      <option>English</option><option>Urdu</option><option>Kashmiri</option>
+    </select>
+    <select class="filter-select" id="sortFilter" onchange="filterBooks()">
+      <option value="num">Number order</option>
+      <option value="az">A – Z</option>
+      <option value="year">By year</option>
+    </select>
+  </div>
+
+  <div class="count-strip" id="countStrip">Showing <b>20</b> of <b>967</b> books</div>
+
+  <div class="books-page-content">
+    <div class="books-list" id="booksList"></div>
+    <div class="pagination" id="pagination"></div>
+  </div>
+
+  <!-- Disclaimer copied to Books page per client request -->
+  <div class="disclaimer">
+    <span class="disclaimer-label">Disclaimer</span>
+    <p>No copyright infringement intended. All content posted here is for educational purposes only. Get in touch with us if you want to have something removed.</p>
+  </div>
+
+</div><!-- /page-books -->
+
+
+<!-- ══════════════════════════════════
+     JAVASCRIPT
+══════════════════════════════════ -->
+<script>
+
+/* ── PAGE NAVIGATION ─────────────────────────── */
+function showPage(id) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.getElementById('page-' + id).classList.add('active');
+  document.querySelectorAll('.nav-links a').forEach(a => a.classList.remove('active'));
+  const el = document.getElementById('nav-' + id);
+  if (el) el.classList.add('active');
+  window.scrollTo(0, 0);
+}
+
+/* ── HERO SLIDESHOW ──────────────────────────────
+   5 slides, each with its own:
+   - background image (hero1.jpg … hero5.jpg)
+   - headline
+   - tagline
+   Auto-advances every 5 seconds.
+   ──────────────────────────────────────────── */
+const heroSlides = [
+  {
+    img: './hero1.jpg',
+    title: 'Preserving the<br>documented history<br>of Kashmir',
+    subtitle: 'A permanent digital archive of books, newspapers, academic papers, magazines, and cultural records — freely accessible to all.'
+  },
+  {
+    img: './hero2.jpg',
+    title: 'A history that<br>refuses to<br>be forgotten',
+    subtitle: 'Decades of journalism, scholarship, and testimony — digitised, archived, and protected from erasure.'
+  },
+  {
+    img: './hero3.jpg',
+    title: 'Every document<br>is an act of<br>witness',
+    subtitle: 'Over 967 books, 300+ academic papers, newspapers, and cultural records. All freely available.'
+  },
+  {
+    img: './hero4.jpg',
+    title: 'The record of<br>a people<br>and their land',
+    subtitle: 'From the 1947 Partition to the present — Kashmir\'s story, in its own words and images.'
+  },
+  {
+    img: './hero5.jpg',
+    title: 'Beyond the reach<br>of censorship<br>and erasure',
+    subtitle: 'Hosted outside Indian jurisdiction. Free, open, and permanent. This archive belongs to everyone.'
+  }
+];
+
+let heroIndex = 0;
+let heroTimer = null;
+
+function buildHeroDots() {
+  const dotsEl = document.getElementById('heroDots');
+  dotsEl.innerHTML = '';
+  heroSlides.forEach((_, i) => {
+    const d = document.createElement('div');
+    d.className = 'hero-dot' + (i === 0 ? ' active' : '');
+    d.onclick = () => goHeroSlide(i);
+    dotsEl.appendChild(d);
+  });
+}
+
+/* Which layer is currently showing (1 or 2) */
+let heroActiveLayer = 1;
+
+function goHeroSlide(i) {
+  heroIndex = (i + heroSlides.length) % heroSlides.length;
+  const slide = heroSlides[heroIndex];
+  const layer1 = document.getElementById('heroLayer1');
+  const layer2 = document.getElementById('heroLayer2');
+  const title   = document.getElementById('heroTitle');
+  const subtitle = document.getElementById('heroSubtitle');
+  const counter  = document.getElementById('heroCounter');
+
+  /* Determine which layer is hidden and load the new image onto it */
+  const incoming = heroActiveLayer === 1 ? layer2 : layer1;
+  const outgoing = heroActiveLayer === 1 ? layer1 : layer2;
+
+  incoming.style.backgroundImage = `url('${slide.img}')`;
+  /* Force reflow so transition fires */
+  incoming.getBoundingClientRect();
+  incoming.classList.remove('fade-out');
+  incoming.classList.add('fade-in');
+  outgoing.classList.remove('fade-in');
+  outgoing.classList.add('fade-out');
+
+  heroActiveLayer = heroActiveLayer === 1 ? 2 : 1;
+
+  /* Update text */
+  title.innerHTML = slide.title;
+  subtitle.textContent = slide.subtitle;
+  counter.textContent = `${heroIndex + 1} / ${heroSlides.length}`;
+  document.querySelectorAll('.hero-dot').forEach((d, idx) => {
+    d.classList.toggle('active', idx === heroIndex);
+  });
+
+  /* Reset auto-timer */
+  clearInterval(heroTimer);
+  heroTimer = setInterval(() => goHeroSlide(heroIndex + 1), 5000);
+}
+
+
+/* Initialise hero — load first image directly onto layer 1 */
+buildHeroDots();
+document.getElementById('heroLayer1').style.backgroundImage = `url('${heroSlides[0].img}')`;
+heroTimer = setInterval(() => goHeroSlide(heroIndex + 1), 5000);
+
+
+/* ── BOOK SLIDER ─────────────────────────────── */
+const BOOKS_PER_VIEW = 4;
+const TOTAL_BOOKS_SLIDE = 8;
+let slideIndex = 0;
+
+function buildDots() {
+  const dots = document.getElementById('sliderDots');
+  const pages = Math.ceil(TOTAL_BOOKS_SLIDE / BOOKS_PER_VIEW);
+  dots.innerHTML = '';
+  for (let i = 0; i < pages; i++) {
+    const d = document.createElement('div');
+    d.className = 'dot' + (i === 0 ? ' active' : '');
+    d.onclick = () => goSlide(i);
+    dots.appendChild(d);
+  }
+}
+
+function goSlide(i) {
+  const pages = Math.ceil(TOTAL_BOOKS_SLIDE / BOOKS_PER_VIEW);
+  slideIndex = Math.max(0, Math.min(i, pages - 1));
+  const track = document.getElementById('sliderTrack');
+  const cardW = track.children[0].offsetWidth + 20;
+  track.style.transform = `translateX(-${slideIndex * BOOKS_PER_VIEW * cardW}px)`;
+  document.querySelectorAll('.dot').forEach((d, idx) => d.classList.toggle('active', idx === slideIndex));
+}
+
+function slide(dir) {
+  goSlide(slideIndex + dir);
+}
+
+buildDots();
+
+
+/* ── BOOKS PAGE DATA & RENDER ───────────────── */
+const TITLES = [
+  "The Vale of Kashmir: A Complete History","Occupations and Resistance in the Valley",
+  "Kashmir: A Disputed Legacy","Voices from the Jhelum","Human Rights in Occupied Kashmir",
+  "The Wular Weavers — A Cultural Account","Political Geography of South Asia",
+  "Testimonies of the Missing","Art and Architecture of the Valley",
+  "The 1947 Partition and Its Aftermath","Sufism and Society in Kashmir",
+  "Armed Resistance: A Historical Analysis","The Press Under Siege",
+  "Women of the Valley — Oral Histories","Ecology of the Himalayan Region",
+  "Education and Colonial Legacy","Trade Routes of Ancient Kashmir",
+  "The Chinars Still Stand","Journalism Under Occupation","Shawl Weaving and Identity",
+];
+const AUTHORS = [
+  "Mohibul Haq","Tariq Ali","Alastair Lamb","Prem Nath Bazaz","Gautam Navlakha",
+  "Mridu Rai","Basharat Peer","Nyla Ali Khan","Siddiq Wahid","Hafsa Kanjwal",
+  "Abdul Ghani Sheikh","Zafar Meraj","Agha Ashraf Ali","Nusrat Fatima","Parvaiz Bukhari",
+  "Mushtaq Ul Haq","Irfan Habib","Khalid Bashir Ahmed","Sanjay Kak","David Devadas"
+];
+const CATS = ["History","Politics","Human Rights","Culture","Memoir","History","Politics","Human Rights","Culture","Memoir","History","Politics","Human Rights","Culture","Memoir","History","Politics","Human Rights","Culture","Memoir"];
+const LANGS = ["English","English","Urdu","English","Urdu","English","Kashmiri","English","Urdu","English","English","Urdu","English","English","Kashmiri","English","Urdu","English","English","English"];
+const YEARS = [1947,1952,1965,1971,1979,1983,1988,1990,1994,1997,2001,2004,2007,2010,2013,2015,2017,2019,2021,2023];
+const TAG_MAP = {History:'tag-history',Politics:'tag-politics','Human Rights':'tag-rights',Culture:'tag-culture',Memoir:'tag-memoir'};
+
+const allBooks = Array.from({length:967},(_,i)=>({
+  num: i+1, title: TITLES[i%20], author: AUTHORS[i%20],
+  cat: CATS[i%20], lang: LANGS[i%20], year: YEARS[i%20],
+}));
+
+let filtered = [...allBooks], currentPage = 1;
+const PER = 20;
+
+function filterBooks() {
+  const q = document.getElementById('bookSearch').value.toLowerCase();
+  const cat = document.getElementById('catFilter').value;
+  const lang = document.getElementById('langFilter').value;
+  const sort = document.getElementById('sortFilter').value;
+  filtered = allBooks.filter(b =>
+    (!q || b.title.toLowerCase().includes(q) || b.author.toLowerCase().includes(q)) &&
+    (!cat || b.cat === cat) &&
+    (!lang || b.lang === lang)
+  );
+  if (sort === 'az') filtered.sort((a,b) => a.title.localeCompare(b.title));
+  else if (sort === 'year') filtered.sort((a,b) => a.year - b.year);
+  else filtered.sort((a,b) => a.num - b.num);
+  currentPage = 1;
+  renderBooks();
+}
+
+function renderBooks() {
+  const total = filtered.length;
+  const slice = filtered.slice((currentPage-1)*PER, currentPage*PER);
+  document.getElementById('countStrip').innerHTML = `Showing <b>${slice.length}</b> of <b>${total.toLocaleString()}</b> books`;
+  document.getElementById('booksList').innerHTML = slice.map(b => `
+    <div class="book-list-row">
+      <div class="bl-num">${b.num}</div>
+      <div class="bl-info">
+        <div class="bl-title">${b.title}</div>
+        <div class="bl-author">by ${b.author}</div>
+      </div>
+      <span class="bl-tag ${TAG_MAP[b.cat]}">${b.cat}</span>
+      <div class="bl-lang">${b.lang}</div>
+      <div class="bl-year">${b.year}</div>
+      <button class="read-btn" onclick="window.open('./pdfs/book${b.num}.pdf')">Read PDF</button>
+    </div>
+  `).join('');
+  const totalPages = Math.ceil(total / PER);
+  const pg = document.getElementById('pagination');
+  if (totalPages <= 1) { pg.innerHTML = ''; return; }
+  let html = '';
+  if (currentPage > 1) html += `<div class="pg" onclick="goPage(${currentPage-1})">&#8592;</div>`;
+  for (let p = Math.max(1, currentPage-2); p <= Math.min(totalPages, currentPage+2); p++) {
+    html += `<div class="pg${p===currentPage?' active':''}" onclick="goPage(${p})">${p}</div>`;
+  }
+  if (currentPage < totalPages) html += `<div class="pg" onclick="goPage(${currentPage+1})">&#8594;</div>`;
+  pg.innerHTML = html;
+}
+
+function goPage(p) {
+  currentPage = p;
+  renderBooks();
+  document.querySelector('.page.active').scrollIntoView();
+}
+
+renderBooks();
+
+/* ── HIDE/SHOW NAV ON SCROLL ─────────────────────────────── */
+let lastScrollY = window.scrollY;
+const mainNav = document.querySelector('nav');
+const solidThreshold = () => window.innerHeight * 0.75;
+
+window.addEventListener('scroll', function() {
+  const currentY = window.scrollY;
+
+  /* Stay transparent until 75% of hero is scrolled past */
+  if (currentY < solidThreshold()) {
+    mainNav.classList.remove('nav-scrolled');
+    mainNav.classList.remove('nav-hidden');
+    lastScrollY = currentY;
+    return;
+  }
+
+  mainNav.classList.add('nav-scrolled');
+
+  if (currentY > lastScrollY + 80) {
+    mainNav.classList.add('nav-hidden');
+    lastScrollY = currentY;
+  } else if (currentY < lastScrollY - 10) {
+    mainNav.classList.remove('nav-hidden');
+    lastScrollY = currentY;
+  }
+}, { passive: true });
+</script>
+</body>
+</html>
